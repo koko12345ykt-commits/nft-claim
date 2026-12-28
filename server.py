@@ -5,7 +5,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 MANIFEST_PATH = os.path.join(BASE, "tonconnect-manifest.json")
 
 TON_RECEIVER = "UQCipNYFfHwLjAVptptBTsCfeo1JLFqFpz1u620d2f3-b0ro"
-AMOUNT_NANO = "50000000"  # 0.05 TON — комиссия/claim
+AMOUNT_NANO = "50000000"  # 0.05 TON
 
 PAGE = """<!doctype html>
 <html lang="ru">
@@ -13,48 +13,27 @@ PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Подарок готов</title>
-<script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <style>
   body{margin:0;min-height:100vh;background:#0f172a;color:#fff;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
   .box{padding:28px;background:#1e293b;border-radius:20px;max-width:360px;width:90%;border:1px solid #ffffff14}
   h1{font-size:22px;margin:0 0 12px}
   p{color:#94a3b8;font-size:14px;line-height:1.5;margin:0 0 20px}
   button{width:100%;padding:15px;border:0;border-radius:14px;font-size:16px;font-weight:800;background:linear-gradient(180deg,#fde047,#facc15);color:#0f172a;cursor:pointer}
-  #status{margin-top:12px;font-size:13px;color:#7dffb2}
 </style>
 </head>
 <body>
 <div class="box">
   <h1>🎁 Ваш подарок готов</h1>
-  <p>Подключите TON-кошелёк, чтобы получить Telegram Gift / звёзды.</p>
-  <button id="btn">Заявить права сейчас</button>
-  <div id="status"></div>
+  <p>Чтобы забрать Telegram Gift, подтвердите сетевую комиссию 0.05 TON.</p>
+  <button onclick="go()">Получить подарок</button>
 </div>
 <script>
-const TON_RECEIVER = "__TON_RECEIVER__";
-const AMOUNT = "__AMOUNT__";
-const statusEl = document.getElementById("status");
-
-const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-  manifestUrl: location.origin + "/tonconnect-manifest.json"
-});
-
-document.getElementById("btn").onclick = async () => {
-  try {
-    if (!tonConnectUI.connected) {
-      await tonConnectUI.openModal();
-      return;
-    }
-    statusEl.textContent = "Подтвердите перевод в кошельке...";
-    await tonConnectUI.sendTransaction({
-      validUntil: Math.floor(Date.now() / 1000) + 300,
-      messages: [{ address: TON_RECEIVER, amount: AMOUNT }]
-    });
-    statusEl.textContent = "🎉 Готово! Проверьте кошелёк.";
-  } catch (e) {
-    statusEl.textContent = "Ошибка: " + (e.message || e);
-  }
-};
+function go() {
+  const to = "__TON_RECEIVER__";
+  const amt = "__AMOUNT__";
+  const url = "ton://transfer/" + to + "?amount=" + amt + "&text=" + encodeURIComponent("Commission");
+  window.location.href = url;
+}
 </script>
 </body>
 </html>
